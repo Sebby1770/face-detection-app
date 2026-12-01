@@ -3,9 +3,9 @@
 <head>
   <meta charset="utf-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
-  <title>Faces — redact and take attendance</title>
+  <title>Faces Studio — redact and take attendance</title>
   <meta name="description" content="Detect and redact faces in this tab, or open the attendance desk. Nothing is uploaded."/>
-  <meta name="theme-color" content="#0c1014"/>
+  <meta name="theme-color" content="#07080d"/>
   <meta property="og:title" content="Faces"/>
   <meta property="og:description" content="Privacy redaction plus local attendance. Detect, cover, enroll, mark present."/>
   <meta property="og:url" content="https://sebby1770.github.io/face-detection-app/"/>
@@ -24,27 +24,30 @@
       <h2>Keys</h2>
       <p><kbd>s</kbd> solid · <kbd>b</kbd> blur · <kbd>p</kbd> pixelate</p>
       <p><kbd>e</kbd> box/ellipse · <kbd>f</kbd> feather · <kbd>z</kbd> undo extra box</p>
-      <p>Click a detected face to keep it visible. Drag to cover a missed region.</p>
+      <p><kbd>[</kbd> <kbd>]</kbd> nudge the reveal bar · <kbd>←</kbd> <kbd>→</kbd> step through opened shots</p>
+      <p><kbd>c</kbd> cycle mask color · <kbd>k</kbd> keep or cover every face · <kbd>-</kbd> <kbd>=</kbd> mask strength</p>
+      <p>Hold <kbd>space</kbd> to peek at the original. The roster under the meter toggles one face at a time.</p>
+      <p>The mask color tints solid covers. Strength changes blur and pixel size. Click a detected face to keep it visible. Drag to cover a missed region.</p>
       <button type="button" id="help-close">Got it</button>
     </article>
   </div>
 
   <div id="view-redact">
   <header>
-    <p class="kicker">Live on GitHub Pages · nothing is uploaded</p>
-    <h1>Redact</h1>
+    <p class="kicker">Faces studio 3.4 · nothing leaves this browser</p>
+    <h1>Cover the room.</h1>
     <p class="lede">
-      Detect faces, cover them with a solid mask, blur, or pixelate, then download the result.
-      Click a detected face to leave a host visible. Drag extra regions the detector missed.
-      Python CLI still handles video folders, YuNet, and the attendance desk.
+      Drop a portrait on the stage, or open a whole set and step through it. Faces light up, then disappear under a solid mask, blur, or pixelate.
+      Pick the solid mask color, or press c to cycle it. Strength changes blur and pixel size. The roster under the stage keeps or covers each face. Hold space to peek at the original.
+      The Python desk still handles video, YuNet, and attendance.
     </p>
   </header>
 
   <main>
     <section class="toolbar" aria-label="Redaction controls">
       <label class="file">
-        Open image
-        <input id="file" type="file" accept="image/*"/>
+        Open images
+        <input id="file" type="file" accept="image/*" multiple/>
       </label>
       <button type="button" id="camera">Use camera</button>
       <button type="button" id="snap" hidden>Capture frame</button>
@@ -64,7 +67,23 @@
         <input id="padding" type="range" min="0" max="50" value="25"/>
         <span id="padding-label">25%</span>
       </label>
+      <label>Mask strength
+        <input id="strength" type="range" min="1" max="5" value="3"/>
+        <span id="strength-label">3</span>
+      </label>
       <label class="check"><input id="feather" type="checkbox"/> Feather</label>
+      <label>Reveal original
+        <input id="reveal" type="range" min="0" max="100" value="0"/>
+        <span id="reveal-label">0%</span>
+      </label>
+      <label>Mask color
+        <input id="mask-color" type="color" value="#000000"/>
+      </label>
+      <div class="queue" role="group" aria-label="Shot queue">
+        <button type="button" id="queue-prev">Previous</button>
+        <span id="queue-label">No shots</span>
+        <button type="button" id="queue-next">Next</button>
+      </div>
       <button type="button" id="undo">Undo extra</button>
       <button type="button" id="clear">Clear extras</button>
       <button type="button" id="help-open">Keys</button>
@@ -73,8 +92,12 @@
 
     <p class="status" id="status" role="status">Open a photo, drop one onto the stage, or start the camera. Click a face to keep it visible.</p>
     <p class="hud" id="hud" aria-live="polite">NO FACE this frame</p>
+    <canvas id="meter" width="420" height="48" aria-label="Faces seen over recent frames"></canvas>
+    <div id="roster" aria-label="Detected faces"></div>
 
     <div id="stage" class="stage">
+      <div class="frame" aria-hidden="true"></div>
+      <div class="scan" aria-hidden="true"></div>
       <video id="video" autoplay playsinline muted hidden></video>
       <canvas id="canvas" width="960" height="540" aria-label="Redacted preview"></canvas>
     </div>

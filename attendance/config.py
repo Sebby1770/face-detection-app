@@ -85,7 +85,7 @@ WEEK_DAYS_DEFAULT: int = 7
 # UI
 # ---------------------------------------------------------------------------
 APP_NAME: str = "Face Recognition Attendance System"
-APP_VERSION: str = "3.0.0"
+APP_VERSION: str = "3.4.0"
 WINDOW_SIZE: str = "1200x720"
 
 FONT_FAMILY: str = "Segoe UI"

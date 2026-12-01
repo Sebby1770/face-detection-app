@@ -1,5 +1,37 @@
 # Changelog
 
+## 3.4.0 — 2026-12-01
+
+### Added
+
+- A roster under the meter lists each detected face. Click a chip to keep that face or cover it again.
+- `k` keeps every face, or covers them all when they are already kept.
+- `-` and `=` nudge mask strength by one step.
+
+## 3.3.0 — 2026-12-01
+
+### Added
+
+- Mask strength, 1–5, changes the blur radius and the pixel size. The default of 3 matches the previous look.
+- `c` cycles a small set of solid mask colors. Hold space to peek at the whole original, then release to return to the reveal bar.
+- Downloads are named from the open shot, as `redacted-<name>.png`.
+
+## 3.2.0 — 2026-12-01
+
+### Added
+
+- Solid masks take a color. The default stays black.
+- Open several images at once. Previous and Next, or the arrow keys, step through that queue.
+- `[` and `]` nudge the reveal bar by 5 points.
+
+## 3.1.0 — 2026-12-01
+
+### Added
+
+- Faces Studio on the Pages demo: full-bleed title, glass controls, scan frame, and a faces-seen meter.
+- A reveal bar compares the original photo with the redacted frame. Cover percent is shown in the HUD.
+- Attendance desk brand uses the same gold and mint palette.
+
 ## 3.0.0 — 2026-09-02
 
 Merged **face-recognition-attendance** into this repo. One product, **Faces**:
