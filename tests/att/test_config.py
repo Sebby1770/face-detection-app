@@ -7,8 +7,8 @@ from attendance import __version__, config
 
 
 def test_version_matches() -> None:
-    assert __version__ == "3.4.0"
-    assert config.APP_VERSION == "3.4.0"
+    assert __version__ == "3.5.0"
+    assert config.APP_VERSION == "3.5.0"
 
 
 def test_paths_are_under_project_root() -> None:

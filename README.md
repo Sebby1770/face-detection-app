@@ -13,7 +13,7 @@ This repo used to be the privacy redactor only. It now also contains the attenda
 | **Redact** | YuNet / Haar detection, solid / blur / pixelate masks, webcam, images, video, folders |
 | **Attendance** | Enroll students, LBPH recognition, SQLite present/late/excused, kiosk PIN, calendar, local API |
 
-The GitHub Pages studio redacts in the tab (Chrome/Edge face detector), shows a reveal comparison and a face meter, tints solid masks, sets blur and pixel strength, and steps through a queue of opened shots. A roster keeps or covers each face. Hold space to peek at the original. It also hosts the attendance desk. Point the desk at a local API with `faces attendance serve`.
+The GitHub Pages studio redacts in the tab (Chrome/Edge face detector), shows a reveal comparison and a face meter, tints solid masks, sets blur and pixel strength, and steps through a queue of opened shots. A roster keeps or covers each face, and keys 1–9 toggle a face by id. Export boxes saves that list as JSON. Hold space to peek at the original. It also hosts the attendance desk. Point the desk at a local API with `faces attendance serve`.
 
 ## Install
 

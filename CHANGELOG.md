@@ -1,5 +1,12 @@
 # Changelog
 
+## 3.5.0 — 2026-12-01
+
+### Added
+
+- Keys `1` through `9` keep or cover the face with that id.
+- Export boxes downloads a JSON list of the detected faces and the extra boxes. The file stays in this browser.
+
 ## 3.4.0 — 2026-12-01
 
 ### Added

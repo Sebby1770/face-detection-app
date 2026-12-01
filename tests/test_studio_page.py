@@ -17,7 +17,10 @@ def test_studio_markup_has_reveal_and_meter() -> None:
     assert 'id="queue-label"' in html
     assert "multiple" in html
     assert "Cover the room." in html
-    assert "Faces studio 3.4" in html
+    assert "Faces studio 3.5" in html
+    assert 'id="export-boxes"' in html
+    assert "function toggleFaceId(" in js
+    assert "function boxesJson()" in js
     assert 'id="roster"' in html
     assert "function paintRoster()" in js
     assert "function toggleKeepAll()" in js

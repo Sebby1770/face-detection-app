@@ -263,6 +263,31 @@
     });
   }
 
+  function toggleFaceId(id) {
+    const face = state.faces.find((item) => Number(item.id) === id);
+    if (!face) return false;
+    face.kept = !face.kept;
+    return true;
+  }
+
+  function boxesJson() {
+    const faces = state.faces.map((face) => ({
+      id: face.id,
+      x: Math.round(face.x),
+      y: Math.round(face.y),
+      width: Math.round(face.width),
+      height: Math.round(face.height),
+      kept: Boolean(face.kept),
+    }));
+    const extras = state.extras.map((box) => ({
+      x: Math.round(box.x),
+      y: Math.round(box.y),
+      width: Math.round(box.width),
+      height: Math.round(box.height),
+    }));
+    return JSON.stringify({ shot: state.shotName || "", faces, extras }, null, 2);
+  }
+
   function nudgeStrength(delta) {
     const input = document.getElementById("strength");
     const label = document.getElementById("strength-label");
@@ -330,6 +355,8 @@
       ctx.restore();
     }
     downloadBtn.disabled = false;
+    const exportBtn = document.getElementById("export-boxes");
+    if (exportBtn) exportBtn.disabled = false;
     updateHud();
   }
 
@@ -613,6 +640,17 @@
     link.href = canvas.toDataURL("image/png");
     link.click();
   });
+  const exportBtn = document.getElementById("export-boxes");
+  if (exportBtn) {
+    exportBtn.addEventListener("click", () => {
+      const link = document.createElement("a");
+      const stem = downloadName().replace(/^redacted-/, "").replace(/\.png$/, "");
+      link.download = `boxes-${stem}.json`;
+      link.href = URL.createObjectURL(new Blob([boxesJson()], { type: "application/json" }));
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(link.href), 0);
+    });
+  }
 
   function toggleHelp() {
     help.hidden = !help.hidden;
@@ -652,6 +690,7 @@
     }
     if (event.key === "c" || event.key === "C") cycleMaskColor();
     if (event.key === "k" || event.key === "K") toggleKeepAll();
+    if (/^[1-9]$/.test(event.key)) toggleFaceId(Number(event.key));
     if (event.key === "-" || event.key === "_") nudgeStrength(-1);
     if (event.key === "=" || event.key === "+") nudgeStrength(1);
     if (event.key === " " || event.key === "Spacebar") {

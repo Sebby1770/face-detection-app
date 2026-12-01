@@ -25,7 +25,8 @@
       <p><kbd>s</kbd> solid · <kbd>b</kbd> blur · <kbd>p</kbd> pixelate</p>
       <p><kbd>e</kbd> box/ellipse · <kbd>f</kbd> feather · <kbd>z</kbd> undo extra box</p>
       <p><kbd>[</kbd> <kbd>]</kbd> nudge the reveal bar · <kbd>←</kbd> <kbd>→</kbd> step through opened shots</p>
-      <p><kbd>c</kbd> cycle mask color · <kbd>k</kbd> keep or cover every face · <kbd>-</kbd> <kbd>=</kbd> mask strength</p>
+      <p><kbd>c</kbd> cycle mask color · <kbd>k</kbd> keep or cover every face · <kbd>1</kbd>–<kbd>9</kbd> toggle that face</p>
+      <p><kbd>-</kbd> <kbd>=</kbd> mask strength · Export boxes saves the face list as JSON in this browser</p>
       <p>Hold <kbd>space</kbd> to peek at the original. The roster under the meter toggles one face at a time.</p>
       <p>The mask color tints solid covers. Strength changes blur and pixel size. Click a detected face to keep it visible. Drag to cover a missed region.</p>
       <button type="button" id="help-close">Got it</button>
@@ -34,7 +35,7 @@
 
   <div id="view-redact">
   <header>
-    <p class="kicker">Faces studio 3.4 · nothing leaves this browser</p>
+    <p class="kicker">Faces studio 3.5 · nothing leaves this browser</p>
     <h1>Cover the room.</h1>
     <p class="lede">
       Drop a portrait on the stage, or open a whole set and step through it. Faces light up, then disappear under a solid mask, blur, or pixelate.
@@ -88,6 +89,7 @@
       <button type="button" id="clear">Clear extras</button>
       <button type="button" id="help-open">Keys</button>
       <button type="button" id="download" class="primary" disabled>Download PNG</button>
+      <button type="button" id="export-boxes" disabled>Export boxes</button>
     </section>
 
     <p class="status" id="status" role="status">Open a photo, drop one onto the stage, or start the camera. Click a face to keep it visible.</p>
