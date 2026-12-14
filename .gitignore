@@ -21,3 +21,6 @@ htmlcov/
 data/
 exports/
 attendance.db
+
+output/
+.playwright-cli/

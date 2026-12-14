@@ -1,0 +1,22 @@
+.synth-readouts {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  border: 1px solid var(--line);
+  background: rgb(0 0 0 / 15%);
+  border-radius: 14px;
+  padding: 14px 0;
+  color: var(--muted);
+  text-align: center;
+  font-size: 12px;
+}
+
+.synth-readouts span + span { border-left: 1px solid var(--line); }
+
+.synth-readouts strong {
+  display: block;
+  color: var(--mint);
+  font-size: 13px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  margin-top: 5px;
+}

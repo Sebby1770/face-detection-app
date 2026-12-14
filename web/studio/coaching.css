@@ -1,0 +1,37 @@
+#options.trainer { gap: clamp(12px, 1.8svh, 20px) }
+.coach-stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  padding: clamp(9px, 1.5svh, 18px) 0;
+  background: #03081238;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  color: var(--muted);
+  text-align: center;
+  font-size: 12px;
+}
+.coach-stats span + span { border-left: 1px solid var(--line) }
+.coach-stats strong {
+  display: block;
+  margin-top: 2px;
+  color: var(--mint);
+  font-size: 21px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -.35px;
+}
+.coach-meters { display: grid; gap: clamp(8px, 1.3svh, 15px) }
+.coach-meter {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 6px;
+  align-items: center;
+  font-size: 13px;
+}
+.coach-meter div {
+  grid-column: 1 / -1;
+  height: 5px;
+  border-radius: 5px;
+  background: linear-gradient(to right, var(--mint) var(--fill), #d6e7ff2b var(--fill));
+}
+.coach-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px }
+.coach-actions button { font-size: 13px; padding-inline: 6px }

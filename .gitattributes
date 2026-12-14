@@ -1,0 +1,7 @@
+web/studio/vendor/* linguist-vendored
+web/studio/vendor/*.js -diff
+web/studio/vendor/*.mjs -diff
+web/studio/vendor/*.task binary
+web/studio/vendor/*.wasm binary
+web/studio/assets/demo.json linguist-generated
+web/studio/assets/icons.svg linguist-generated

@@ -1,124 +1,93 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8"/>
-  <meta name="viewport" content="width=device-width, initial-scale=1"/>
-  <title>Faces Studio — redact and take attendance</title>
-  <meta name="description" content="Detect and redact faces in this tab, or open the attendance desk. Nothing is uploaded."/>
-  <meta name="theme-color" content="#07080d"/>
-  <meta property="og:title" content="Faces"/>
-  <meta property="og:description" content="Privacy redaction plus local attendance. Detect, cover, enroll, mark present."/>
-  <meta property="og:url" content="https://sebby1770.github.io/face-detection-app/"/>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230c1014'/%3E%3Crect x='8' y='11' width='16' height='10' rx='5' fill='%233dd6c6'/%3E%3C/svg%3E"/>
-  <link rel="stylesheet" href="styles.css"/>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#081417">
+  <meta name="description" content="Explore face tracking, hands-free controls, effects and music with Faces Studio. Camera processing stays in your browser.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>Faces — Studio</title>
+  <link rel="icon" href="./studio/assets/faces.svg">
+  <link rel="preload" as="font" href="./studio/assets/manrope.woff2" type="font/woff2" crossorigin>
+  <link rel="preload" as="image" href="./studio/assets/demo.webp">
+  <link rel="stylesheet" href="./studio/studio.css">
+  <link rel="stylesheet" href="./studio/visuals.css">
+  <link rel="stylesheet" href="./studio/spatial.css">
+  <link rel="stylesheet" href="./studio/coaching.css">
+  <script type="module" src="./studio/main.js"></script>
 </head>
 <body>
-  <a class="skip" href="#stage">Skip to redactor</a>
-  <nav class="faces-nav" aria-label="Mode">
-    <strong>Faces</strong>
-    <button type="button" id="nav-redact" class="active">Redact</button>
-    <button type="button" id="nav-attendance">Attendance</button>
-  </nav>
-  <div id="help" class="help" hidden>
-    <article>
-      <h2>Keys</h2>
-      <p><kbd>s</kbd> solid · <kbd>b</kbd> blur · <kbd>p</kbd> pixelate</p>
-      <p><kbd>e</kbd> box/ellipse · <kbd>f</kbd> feather · <kbd>z</kbd> undo extra box</p>
-      <p><kbd>[</kbd> <kbd>]</kbd> nudge the reveal bar · <kbd>←</kbd> <kbd>→</kbd> step through opened shots</p>
-      <p><kbd>c</kbd> cycle mask color · <kbd>k</kbd> keep or cover every face · <kbd>1</kbd>–<kbd>9</kbd> toggle that face</p>
-      <p><kbd>-</kbd> <kbd>=</kbd> mask strength · Export boxes saves the face list as JSON in this browser</p>
-      <p>Hold <kbd>space</kbd> to peek at the original. The roster under the meter toggles one face at a time.</p>
-      <p>The mask color tints solid covers. Strength changes blur and pixel size. Click a detected face to keep it visible. Drag to cover a missed region.</p>
-      <button type="button" id="help-close">Got it</button>
-    </article>
-  </div>
-
-  <div id="view-redact">
-  <header>
-    <p class="kicker">Faces studio 3.5 · nothing leaves this browser</p>
-    <h1>Cover the room.</h1>
-    <p class="lede">
-      Drop a portrait on the stage, or open a whole set and step through it. Faces light up, then disappear under a solid mask, blur, or pixelate.
-      Pick the solid mask color, or press c to cycle it. Strength changes blur and pixel size. The roster under the stage keeps or covers each face. Hold space to peek at the original.
-      The Python desk still handles video, YuNet, and attendance.
-    </p>
+  <canvas id="particles" aria-hidden="true"></canvas>
+  <a class="skip" href="#modes">Skip to studio modes</a>
+  <header class="bar">
+    <a class="brand" href="./"><img src="./studio/assets/faces.svg" width="35" height="35" alt="">Faces</a>
+    <nav class="desks" aria-label="Workspace">
+      <a href="./" aria-current="page"><i data-icon="video"></i>Studio</a>
+      <a href="./redact.html#redact"><i data-icon="scan-eye"></i>Redact</a>
+      <a href="./redact.html#attendance"><i data-icon="users-round"></i>Attendance</a>
+    </nav>
+    <div class="utilities">
+      <button id="privacy-info" title="About on-device processing"><i data-icon="shield-check"></i><span>On-device</span></button>
+      <button id="guide" class="round" aria-label="Studio guide" title="Studio guide (?)"><i data-icon="circle-help"></i></button>
+      <button id="preferences" class="round" aria-label="Settings" title="Settings"><i data-icon="settings"></i></button>
+    </div>
   </header>
 
   <main>
-    <section class="toolbar" aria-label="Redaction controls">
-      <label class="file">
-        Open images
-        <input id="file" type="file" accept="image/*" multiple/>
-      </label>
-      <button type="button" id="camera">Use camera</button>
-      <button type="button" id="snap" hidden>Capture frame</button>
-      <button type="button" id="stop" hidden>Stop camera</button>
-      <fieldset>
-        <legend>Mask</legend>
-        <label><input type="radio" name="mode" value="solid" checked/> Solid</label>
-        <label><input type="radio" name="mode" value="blur"/> Blur</label>
-        <label><input type="radio" name="mode" value="pixelate"/> Pixelate</label>
-      </fieldset>
-      <fieldset>
-        <legend>Shape</legend>
-        <label><input type="radio" name="shape" value="box" checked/> Box</label>
-        <label><input type="radio" name="shape" value="ellipse"/> Ellipse</label>
-      </fieldset>
-      <label>Padding
-        <input id="padding" type="range" min="0" max="50" value="25"/>
-        <span id="padding-label">25%</span>
-      </label>
-      <label>Mask strength
-        <input id="strength" type="range" min="1" max="5" value="3"/>
-        <span id="strength-label">3</span>
-      </label>
-      <label class="check"><input id="feather" type="checkbox"/> Feather</label>
-      <label>Reveal original
-        <input id="reveal" type="range" min="0" max="100" value="0"/>
-        <span id="reveal-label">0%</span>
-      </label>
-      <label>Mask color
-        <input id="mask-color" type="color" value="#000000"/>
-      </label>
-      <div class="queue" role="group" aria-label="Shot queue">
-        <button type="button" id="queue-prev">Previous</button>
-        <span id="queue-label">No shots</span>
-        <button type="button" id="queue-next">Next</button>
-      </div>
-      <button type="button" id="undo">Undo extra</button>
-      <button type="button" id="clear">Clear extras</button>
-      <button type="button" id="help-open">Keys</button>
-      <button type="button" id="download" class="primary" disabled>Download PNG</button>
-      <button type="button" id="export-boxes" disabled>Export boxes</button>
-    </section>
-
-    <p class="status" id="status" role="status">Open a photo, drop one onto the stage, or start the camera. Click a face to keep it visible.</p>
-    <p class="hud" id="hud" aria-live="polite">NO FACE this frame</p>
-    <canvas id="meter" width="420" height="48" aria-label="Faces seen over recent frames"></canvas>
-    <div id="roster" aria-label="Detected faces"></div>
-
-    <div id="stage" class="stage">
-      <div class="frame" aria-hidden="true"></div>
-      <div class="scan" aria-hidden="true"></div>
-      <video id="video" autoplay playsinline muted hidden></video>
-      <canvas id="canvas" width="960" height="540" aria-label="Redacted preview"></canvas>
+    <h1 class="sr">Faces Studio</h1>
+    <div class="workspace">
+      <section class="stage" id="stage" aria-label="Studio preview">
+        <video id="video" playsinline muted hidden></video>
+        <canvas id="output" width="1536" height="1024" aria-label="Processed camera or image preview"></canvas>
+        <div class="hud top">
+          <button id="source" aria-label="Choose input"><span class="lamp"></span><span id="source-name">Demo image</span><i data-icon="chevron-down"></i></button>
+          <div class="tools">
+            <button class="round" id="mirror" aria-label="Mirror preview" aria-pressed="true" title="Mirror preview (M)"><i data-icon="flip-horizontal-2"></i></button>
+            <button class="round" id="expand" aria-label="Expand preview" title="Expand preview (F)"><i data-icon="maximize"></i></button>
+          </div>
+        </div>
+        <div id="banner" hidden role="status"></div>
+        <div class="hud bottom">
+          <span id="status"><i data-icon="scan-face"></i><span id="face-count">Loading…</span><span id="point-count"></span></span>
+          <button class="camera-button" id="camera"><i data-icon="video"></i>Start camera</button>
+          <div class="tools">
+            <button class="round" id="capture" aria-label="Save snapshot" title="Save PNG (S)"><i data-icon="camera"></i></button>
+            <button class="round" id="record" aria-label="Record clip" title="Record clip (R)"><span></span></button>
+          </div>
+        </div>
+        <div id="recording" hidden></div>
+      </section>
+      <aside id="inspector" aria-label="Mode controls">
+        <section id="controls" class="glass">
+          <div class="panel-title">
+            <h2 id="mode-title"></h2>
+            <button id="reset" class="round" aria-label="Reset mode" title="Reset mode"><i data-icon="rotate-ccw"></i></button>
+          </div>
+          <div id="options"></div>
+        </section>
+        <section id="pose" class="glass">
+          <h2><i data-icon="activity"></i>Head pose</h2>
+          <div class="pose-content">
+            <canvas width="360" height="284" id="gimbal" aria-hidden="true"></canvas>
+            <dl>
+              <div><dt>Yaw</dt><dd id="yaw">—</dd></div>
+              <div><dt>Pitch</dt><dd id="pitch">—</dd></div>
+              <div><dt>Roll</dt><dd id="roll">—</dd></div>
+            </dl>
+          </div>
+        </section>
+      </aside>
     </div>
+    <nav aria-label="Studio modes" class="dock glass" id="modes"></nav>
   </main>
-
-  <footer>
-    <p>CLI: <code>faces redact clip.mp4 --output out.mp4 --headless</code> · <code>faces attendance serve</code></p>
-    <p>
-      <a href="https://github.com/Sebby1770/face-detection-app">Source on GitHub</a>
-      ·
-      <a href="https://sebby1770.github.io/face-detection-app/">Live demo</a>
-    </p>
-  </footer>
-  </div>
-
-  <div id="view-attendance" hidden>
-    <iframe src="./attendance.html" title="Attendance desk"></iframe>
-  </div>
-  <script src="app.js"></script>
-  <script src="shell.js"></script>
+  <div id="toast" role="status" hidden></div>
+  <input type="file" id="file" accept="image/png,image/jpeg,image/webp" hidden>
+  <dialog id="dialog" class="glass" aria-labelledby="dialog-title">
+    <div class="panel-title"><h2 id="dialog-title"></h2>
+      <button id="close" class="round" aria-label="Close"><i data-icon="x"></i></button>
+    </div>
+    <div id="dialog-body"></div>
+  </dialog>
+  <noscript>Enable JavaScript to run the local studio.</noscript>
 </body>
 </html>

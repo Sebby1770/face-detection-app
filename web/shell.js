@@ -7,6 +7,7 @@
 
   function show(mode) {
     const attendance = mode === "attendance";
+    if (attendance && !document.getElementById("stop").hidden) document.getElementById("stop").click();
     redact.hidden = attendance;
     attend.hidden = !attendance;
     redactBtn.classList.toggle("active", !attendance);

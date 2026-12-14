@@ -6,7 +6,10 @@ ROOT = Path(__file__).resolve().parents[1] / "web"
 
 
 def test_studio_markup_has_reveal_and_meter() -> None:
-    html = (ROOT / "index.html").read_text(encoding="utf-8")
+    home = (ROOT / "index.html").read_text(encoding="utf-8")
+    assert 'href="./redact.html#redact"' in home
+    assert 'href="./redact.html#attendance"' in home
+    html = (ROOT / "redact.html").read_text(encoding="utf-8")
     css = (ROOT / "styles.css").read_text(encoding="utf-8")
     js = (ROOT / "app.js").read_text(encoding="utf-8")
     assert 'id="reveal"' in html

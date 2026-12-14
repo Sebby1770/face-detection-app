@@ -52,7 +52,10 @@ body::before {
   color: var(--accent);
   margin-right: 0.8rem;
 }
-.faces-nav button {
+.faces-nav a, .faces-nav button {
+  font: inherit;
+  font-size: .85rem;
+  text-decoration: none;
   background: transparent;
   color: var(--ink);
   border: 1px solid var(--line);

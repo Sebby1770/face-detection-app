@@ -1,0 +1,52 @@
+.look-prompt {
+  position: relative;
+  display: grid;
+  gap: 7px;
+}
+.look-prompt > div {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 5px 5px 12px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: #07131663;
+}
+.look-prompt > div:focus-within { border-color: var(--mint) }
+.look-prompt input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: var(--text);
+  font-size: 13px;
+}
+.look-prompt input::placeholder { color: var(--muted) }
+.look-prompt input:focus-visible { outline: 0 }
+.look-prompt button, .look-prompt button:hover:enabled {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  color: #102824;
+  background: var(--mint);
+}
+.look-prompt button:hover:enabled { filter: brightness(1.1) }
+.look-prompt small { color: var(--muted) }
+.look-prompt small:empty { display: none }
+.look-prompt .applied { position: absolute; top: 2px; right: 0; color: var(--mint) }
+
+#options.tryon .swatches .items { gap: clamp(8px, .83vw, 14px) }
+#options.tryon .swatches button:first-child { color: white; box-shadow: inset 0 0 0 1px #fff5 }
+#options.tryon .swatches button:first-child[aria-pressed=true] { outline-color: #c7c5c8 }
+#options.tryon .segments .field-label { display: none }
+@media (min-width: 901px) {
+  #options:is(.tryon, .effects, .framing) {
+    --space: clamp(12px, 1.9svh, 22px);
+    flex: 1;
+    justify-content: space-between;
+    max-height: 575px;
+  }
+}

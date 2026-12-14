@@ -2,18 +2,49 @@
 
 **Live site:** [https://sebby1770.github.io/face-detection-app/](https://sebby1770.github.io/face-detection-app/)
 
-Detect and **redact** faces, or **recognize** them and mark attendance. One local Python app. Nothing is uploaded.
+Explore face tracking in your browser, redact a photo or video, or take attendance with the local Python app.
 
-This repo used to be the privacy redactor only. It now also contains the attendance system that lived in `face-recognition-attendance`.
+## Faces Studio
 
-## Two desks
+Run the static site from the repository root with Python 3.
+
+```sh
+python3 -m http.server 4780 --bind 127.0.0.1 --directory web
+```
+
+Visit [localhost:4780](http://localhost:4780/). The demo starts with a [generated portrait](web/studio/assets/portrait.md) and its precomputed landmarks. Choose **Demo image → Open local image** to try a photo or **Start camera** for live tracking. Camera access requires HTTPS or localhost. No build or API key is needed.
+
+| Mode | How to use it |
+| --- | --- |
+| Mesh | Inspect up to three faces. Switch between the triangle mesh, points and contours. Adjust opacity and color, show boxes and read yaw, pitch and roll. |
+| Effects | Choose lighting, a lens and a reaction. Smile, wink, raise your eyebrows or open your mouth to trigger sparkles or hearts. |
+| Try-on | Try “gold aviators and soft blush”, “make them smaller”, “blonde bob”, “remove glasses” or “clear all”. A local phrase parser edits tracked overlays. Hair is illustrated and the previews are approximate. |
+| Synth | Enable sound. Raise your eyebrows for pitch, open your mouth for a brighter low-pass filter and tilt to pan. Use the pointer on a still image. |
+| Parallax | Lean or move closer to change the viewing position in a WebGL scene. Recenter from your normal seat. On stills, move the pointer. A 3D point cloud provides a fallback. |
+| Controls | Paste a script, tilt to scroll and wink to click play or pause. In Targets, aim with head direction and estimated gaze, then wink or dwell to score. Controls operate inside this app. |
+| Focus | Set your seated position. Watch drift, active tracking time, blink rate and optional break reminders. These are personal cues with no medical interpretation. |
+| Trainer | Practice holding a neutral expression. Each round starts with a one-second reference. Brow tension, lip pressure, mouth motion and rapid blink pairs affect the score. The score cannot tell whether someone is lying. |
+| Shield | Share just the studio window. A second detected face, a turned head, an averted gaze or lost tracking blurs or hides the feed. Use **Lock preview** to cover it manually. This mode only protects the studio output. Small or obscured faces can be missed, and the background mask is approximate. |
+| Framing | Tune face height and follow speed. Open your mouth wide or raise your brows for a simulated dolly zoom using feathered foreground masks. |
+
+### Capture and privacy
+
+The studio processes your camera, local photos, scripts and prompts in the tab. It loads the [bundled MediaPipe runtime and model](web/studio/vendor/README.md) from the same origin when you first select a camera or local photo. The largest detected face drives the single-person tools. The studio does not request microphone access or send frames to a server. Stop the camera to release it. Switching modes keeps the current input and resets temporary sessions.
+
+- **S** downloads the processed frame as a PNG. **R** starts or stops local recording for up to five minutes. Clips use the browser's supported WebM or MP4 format. Enable Synth sound before recording to include music. Controls and prompter text stay out of the capture.
+- Switching modes or inputs, resetting a mode or hiding the tab ends a recording and downloads it. Save before navigating away.
+- **M** toggles mirroring. **F** expands the full frame. **H** hides the expanded controls for screen sharing. **Esc** restores the workspace. **?** opens the guide.
+
+The studio uses [Manrope](web/studio/assets/manrope-LICENSE.txt) and [Lucide icons](web/studio/assets/lucide-LICENSE.txt). All assets ship with the site.
+
+## Redact and Attendance
 
 | Mode | What it does |
 | --- | --- |
 | **Redact** | YuNet / Haar detection, solid / blur / pixelate masks, webcam, images, video, folders |
 | **Attendance** | Enroll students, LBPH recognition, SQLite present/late/excused, kiosk PIN, calendar, local API |
 
-The GitHub Pages studio redacts in the tab (Chrome/Edge face detector), shows a reveal comparison and a face meter, tints solid masks, sets blur and pixel strength, and steps through a queue of opened shots. A roster keeps or covers each face, and keys 1–9 toggle a face by id. Export boxes saves that list as JSON. Hold space to peek at the original. It also hosts the attendance desk. Point the desk at a local API with `faces attendance serve`.
+The Redact desk redacts in the tab (Chrome/Edge face detector), shows a reveal comparison and a face meter, tints solid masks, sets blur and pixel strength, and steps through a queue of opened shots. A roster keeps or covers each face, and keys 1–9 toggle a face by id. Export boxes saves that list as JSON. Hold space to peek at the original. It also hosts the attendance desk. Point the desk at a local API with `faces attendance serve`.
 
 ## Install
 
@@ -62,7 +93,7 @@ pip install -r requirements-dev.txt
 python -m pytest -q
 ```
 
-No camera required. CI uses `opencv-contrib-python-headless`.
+The browser modules use Node 22. Run their tests with `node --test tests/js/*.test.mjs`. Neither suite requires a camera. Python CI uses `opencv-contrib-python-headless`.
 
 ## Layout
 
@@ -72,9 +103,10 @@ detectors.py        YuNet + Haar
 pipeline.py         redaction + overlay
 attendance/         recognition, SQLite, GUI, API
 faces.py            unified dispatcher
-web/                Pages studio (redact + attendance)
+web/                Pages site, redaction and attendance desks
+web/studio/         on-device tracking, modes and assets
 ```
 
 ## License
 
-MIT
+MIT for the application. Bundled third-party assets retain their own licenses.

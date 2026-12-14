@@ -1,5 +1,11 @@
 # Changelog
 
+## Faces Studio — 2026-12-14
+
+- Added a local browser studio with ten modes, a generated demo portrait, camera and photo inputs, and processed image and video export.
+- Kept Redact and Attendance available in the workspace navigation and through their original hash links.
+- Bundled tracking and visual assets in the static site and added Node tests to CI.
+
 ## 3.5.0 — 2026-12-01
 
 ### Added
