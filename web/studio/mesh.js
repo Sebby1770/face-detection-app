@@ -5,7 +5,7 @@ const palette = {
   '#78ffd6': 'Mint', '#7fb9ff': 'Sky', '#c29cff': 'Lilac', '#ffaa8c': 'Coral', '#ffffff': 'White',
 };
 
-function drawFace(ctx, face, style) {
+export function drawFace(ctx, face, style) {
   const { width, height } = ctx.canvas;
   const points = face.points.map(p => [p.x * width, p.y * height]);
   const unit = clamp(width * face.width / 290, .75, 3);

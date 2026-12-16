@@ -3,71 +3,124 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#081417">
-  <meta name="description" content="Explore face tracking, hands-free controls, effects and music with Faces Studio. Camera processing stays in your browser.">
+  <meta name="theme-color" content="#091113">
+  <meta name="description" content="Detect and track faces in photos, video or a live camera. Inspect face landmarks, find group photos and export results on your device.">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
-  <title>Faces — Studio</title>
+  <title>Faces — Face detection</title>
   <link rel="icon" href="./studio/assets/faces.svg">
   <link rel="preload" as="font" href="./studio/assets/manrope.woff2" type="font/woff2" crossorigin>
-  <link rel="preload" as="image" href="./studio/assets/demo.webp">
-  <link rel="stylesheet" href="./studio/studio.css">
-  <link rel="stylesheet" href="./studio/visuals.css">
-  <link rel="stylesheet" href="./studio/spatial.css">
-  <link rel="stylesheet" href="./studio/coaching.css">
-  <script type="module" src="./studio/main.js"></script>
+  <link rel="stylesheet" href="./studio/studio.css?v=2">
+  <link rel="stylesheet" href="./detect/detect.css">
+  <script type="module" src="./detect/main.js"></script>
 </head>
-<body>
+<body class="detect">
   <canvas id="particles" aria-hidden="true"></canvas>
-  <a class="skip" href="#modes">Skip to studio modes</a>
+  <a class="skip" href="#results">Skip to detected faces</a>
   <header class="bar">
     <a class="brand" href="./"><img src="./studio/assets/faces.svg" width="35" height="35" alt="">Faces</a>
     <nav class="desks" aria-label="Workspace">
-      <a href="./" aria-current="page"><i data-icon="video"></i>Studio</a>
+      <a href="./" aria-current="page"><i data-icon="scan-face"></i>Detect</a>
+      <a href="./studio.html"><i data-icon="video"></i>Studio</a>
       <a href="./redact.html#redact"><i data-icon="scan-eye"></i>Redact</a>
       <a href="./redact.html#attendance"><i data-icon="users-round"></i>Attendance</a>
     </nav>
     <div class="utilities">
       <button id="privacy-info" title="About on-device processing"><i data-icon="shield-check"></i><span>On-device</span></button>
-      <button id="guide" class="round" aria-label="Studio guide" title="Studio guide (?)"><i data-icon="circle-help"></i></button>
+      <button id="guide" class="round" aria-label="Detection guide" title="Detection guide (?)"><i data-icon="circle-help"></i></button>
       <button id="preferences" class="round" aria-label="Settings" title="Settings"><i data-icon="settings"></i></button>
     </div>
   </header>
-
   <main>
-    <h1 class="sr">Faces Studio</h1>
-    <div class="workspace">
-      <section class="stage" id="stage" aria-label="Studio preview">
-        <video id="video" playsinline muted hidden></video>
-        <canvas id="output" width="1536" height="1024" aria-label="Processed camera or image preview"></canvas>
-        <div class="hud top">
-          <button id="source" aria-label="Choose input"><span class="lamp"></span><span id="source-name">Demo image</span><i data-icon="chevron-down"></i></button>
-          <div class="tools">
-            <button class="round" id="mirror" aria-label="Mirror preview" aria-pressed="true" title="Mirror preview (M)"><i data-icon="flip-horizontal-2"></i></button>
-            <button class="round" id="expand" aria-label="Expand preview" title="Expand preview (F)"><i data-icon="maximize"></i></button>
+    <div class="heading-row">
+      <h1>Face detection</h1>
+      <div class="actions">
+        <button id="open" class="action"><i data-icon="upload"></i>Open media</button>
+        <button id="live" class="action primary"><i data-icon="video"></i>Start camera</button>
+      </div>
+    </div>
+    <div class="desk">
+      <section class="viewer glass" aria-label="Detection viewer" id="viewer">
+        <div class="viewport" id="viewport">
+          <div id="paper">
+            <canvas id="image" width="1536" height="1024" aria-label="Face detection preview"></canvas>
+            <div id="markers"></div>
+          </div>
+          <div class="floatbar">
+            <button id="inputs" title="Change source"><i data-icon="image"></i><span>Group photo</span><i data-icon="chevron-down"></i></button>
+            <div class="image-buttons">
+              <button id="peek" title="Hide overlays (O)" aria-label="Hide overlays" aria-pressed="false"><i data-icon="eye"></i></button>
+              <button id="enlarge" title="Expand view (F)" aria-label="Expand view"><i data-icon="maximize"></i></button>
+            </div>
+          </div>
+          <div id="busy" role="status" hidden>
+            <span class="spinner"></span><span id="progress"></span>
+            <button id="cancel" class="round" aria-label="Cancel"><i data-icon="x"></i></button>
           </div>
         </div>
-        <div id="banner" hidden role="status"></div>
-        <div class="hud bottom">
-          <span id="status"><i data-icon="scan-face"></i><span id="face-count">Loading…</span><span id="point-count"></span></span>
-          <button class="camera-button" id="camera"><i data-icon="video"></i>Start camera</button>
-          <div class="tools">
-            <button class="round" id="capture" aria-label="Save snapshot" title="Save PNG (S)"><i data-icon="camera"></i></button>
-            <button class="round" id="record" aria-label="Record clip" title="Record clip (R)"><span></span></button>
+        <div class="tools-row">
+          <div class="switcher" id="overlays" role="group" aria-label="Overlay">
+            <button data-view="boxes" aria-pressed="true"><i data-icon="scan"></i>Boxes</button>
+            <button data-view="mesh" aria-pressed="false"><i data-icon="waypoints"></i>Mesh</button>
+            <button data-view="points" aria-pressed="false"><i data-icon="grid-3x3"></i>Points</button>
+            <button data-view="blur" aria-pressed="false"><i data-icon="blend"></i>Blur</button>
+          </div>
+          <div class="zoom">
+            <button id="minus" title="Zoom out" aria-label="Zoom out"><i data-icon="minus"></i></button>
+            <button id="fit" title="Reset zoom">100%</button>
+            <button id="plus" title="Zoom in" aria-label="Zoom in"><i data-icon="plus"></i></button>
           </div>
         </div>
-        <div id="recording" hidden></div>
       </section>
-      <aside id="inspector" aria-label="Mode controls">
-        <section id="controls" class="glass">
-          <div class="panel-title">
-            <h2 id="mode-title"></h2>
-            <button id="reset" class="round" aria-label="Reset mode" title="Reset mode"><i data-icon="rotate-ccw"></i></button>
+      <section id="transport" class="glass" aria-label="Playback and analysis" hidden>
+        <div class="row">
+          <div class="inline" id="playback">
+            <button class="round" id="play" aria-label="Play"><i data-icon="play"></i></button>
+            <span id="position"></span>
+            <input id="scrub" aria-label="Seek through clip" type="range" min="0" max="1" step="any" value="0">
+            <span id="duration"></span>
           </div>
-          <div id="options"></div>
-        </section>
-        <section id="pose" class="glass">
-          <h2><i data-icon="activity"></i>Head pose</h2>
-          <div class="pose-content">
+          <button id="scan" class="action"><i data-icon="chart-column"></i>Scan video</button>
+          <button id="best" class="action" disabled><i data-icon="sparkles"></i>Best frame</button>
+        </div>
+      </section>
+      <section id="timeline" class="glass" aria-label="Timeline" hidden>
+          <div class="row">
+            <h3>Faces over time</h3>
+            <span id="summary"></span>
+          </div>
+          <canvas id="trace" height="52" aria-label="Number of faces per sample"></canvas>
+          <div class="row" id="events"></div>
+      </section>
+      <aside class="results glass" aria-label="Detection results" id="results" tabindex="-1">
+        <div class="row">
+          <h2>Detected faces <span id="count">0</span></h2>
+          <div class="inline">
+            <button class="round" id="prev" title="Previous face" aria-label="Previous face"><i data-icon="chevron-left"></i></button>
+            <button class="round" id="next" title="Next face" aria-label="Next face"><i data-icon="chevron-right"></i></button>
+          </div>
+        </div>
+        <div id="portraits" role="group" aria-label="Select a face"></div>
+        <div id="no-results" hidden>
+          <i data-icon="scan-face"></i>
+          <h2>No faces detected</h2>
+          <p>Try a brighter frame with larger, front-facing subjects.</p>
+        </div>
+        <div id="analysis">
+          <div class="row face-head">
+            <h3><span class="bead" id="subject-color"></span><span id="subject"></span></h3>
+            <div class="inline">
+              <button class="round" id="isolate" title="Zoom to face" aria-label="Zoom to face"><i data-icon="focus"></i></button>
+              <button class="round" id="save-face" title="Download face crop" aria-label="Download face crop"><i data-icon="crop"></i></button>
+            </div>
+          </div>
+          <div id="dimensions"></div>
+          <div class="switcher" id="tabs" role="group" aria-label="Face measurements">
+            <button data-tab="signals" aria-pressed="true">Signals</button>
+            <button data-tab="pose" aria-pressed="false">Head pose</button>
+            <button data-tab="quality" aria-pressed="false">Quality</button>
+          </div>
+          <div id="metrics"></div>
+          <div id="angles" hidden>
             <canvas width="360" height="284" id="gimbal" aria-hidden="true"></canvas>
             <dl>
               <div><dt>Yaw</dt><dd id="yaw">—</dd></div>
@@ -75,19 +128,28 @@
               <div><dt>Roll</dt><dd id="roll">—</dd></div>
             </dl>
           </div>
-        </section>
+          <p id="tip" hidden></p>
+        </div>
+        <button id="export" class="action"><i data-icon="download"></i>Export results<i data-icon="chevron-down"></i></button>
       </aside>
     </div>
-    <nav aria-label="Studio modes" class="dock glass" id="modes"></nav>
-  </main>
-  <div id="toast" role="status" hidden></div>
-  <input type="file" id="file" accept="image/png,image/jpeg,image/webp" hidden>
-  <dialog id="dialog" class="glass" aria-labelledby="dialog-title">
-    <div class="panel-title"><h2 id="dialog-title"></h2>
-      <button id="close" class="round" aria-label="Close"><i data-icon="x"></i></button>
+    <div class="statusline">
+      <div class="inline"><span class="lamp"></span><span id="state">Loading sample</span></div>
+      <div class="inline metadata"><span id="size"></span><span id="landmarks"></span></div>
     </div>
+    <div class="queue-row glass" id="queue" hidden>
+      <div class="inline" id="files" role="group" aria-label="Opened media"></div>
+      <button class="round" id="add" title="Add media" aria-label="Add media"><i data-icon="plus"></i></button>
+      <button class="round" id="clear" title="Clear media" aria-label="Clear media"><i data-icon="trash-2"></i></button>
+    </div>
+    <div id="drop" hidden><i data-icon="image-plus"></i>Drop photos or videos to detect faces</div>
+  </main>
+  <input id="pick" type="file" accept="image/*,video/*" multiple hidden>
+  <div id="toast" hidden role="status"></div>
+  <dialog class="glass" id="dialog" aria-labelledby="dialog-title">
+    <div class="panel-title"><h2 id="dialog-title"></h2><button id="close" class="round" aria-label="Close"><i data-icon="x"></i></button></div>
     <div id="dialog-body"></div>
   </dialog>
-  <noscript>Enable JavaScript to run the local studio.</noscript>
+  <noscript>Enable JavaScript to detect faces in your browser.</noscript>
 </body>
 </html>

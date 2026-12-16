@@ -1,5 +1,5 @@
 export const $ = id => document.getElementById(id);
-export const icon = name => '<svg class="icon" aria-hidden="true"><use href="./studio/assets/icons.svg#' + name + '"></use></svg>';
+export const icon = name => '<svg class="icon" aria-hidden="true"><use href="./studio/assets/icons.svg?v=2#' + name + '"></use></svg>';
 export const clamp = (value, min = 0, max = 1) => Math.max(min, Math.min(max, value));
 export const timecode = seconds => [Math.floor(seconds / 60), Math.floor(seconds % 60)]
   .map(number => String(number).padStart(2, '0')).join(':');

@@ -1,5 +1,12 @@
 # Changelog
 
+## Face detection — 2026-12-16
+
+- Added a Detect workspace for photos, clips and live camera feeds with up to 12 faces, temporary tracks and a small-face scan for photos.
+- Added an inspector for landmarks, pose, facial movement and photo quality, plus per-face crops and blur controls.
+- Added video scanning, face-count timelines, a best-frame picker and local PNG, JSON and CSV downloads.
+- Included a generated group photo and nine-second sample clip. Kept Studio, Redact and Attendance in the main navigation.
+
 ## Faces Studio — 2026-12-14
 
 - Added a local browser studio with ten modes, a generated demo portrait, camera and photo inputs, and processed image and video export.

@@ -339,3 +339,15 @@ dialog p strong { color: var(--text) }
   #options.mesh .field-label { margin-bottom: 7px }
   #options.hands .segments .field-label { display: none }
 }
+@media (min-width: 691px) and (max-width: 1040px) {
+  .desks a { padding-inline: 12px }
+  #privacy-info span, #guide::before { display: none }
+}
+@media (min-width: 691px) and (max-width: 780px) {
+  .desks a { padding-inline: 9px }
+  .desks a .icon { display: none }
+}
+@media (max-width: 470px) {
+  .desks a { padding: 0 3px }
+  .desks .icon { display: none }
+}

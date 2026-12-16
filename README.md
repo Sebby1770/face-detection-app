@@ -2,9 +2,9 @@
 
 **Live site:** [https://sebby1770.github.io/face-detection-app/](https://sebby1770.github.io/face-detection-app/)
 
-Explore face tracking in your browser, redact a photo or video, or take attendance with the local Python app.
+Detect faces in photos, video and live camera feeds. Select a face to inspect it, scan a clip for changes in the group or save the clearest shot. The browser processes the media on your device.
 
-## Faces Studio
+## Face detection
 
 Run the static site from the repository root with Python 3.
 
@@ -12,7 +12,20 @@ Run the static site from the repository root with Python 3.
 python3 -m http.server 4780 --bind 127.0.0.1 --directory web
 ```
 
-Visit [localhost:4780](http://localhost:4780/). The demo starts with a [generated portrait](web/studio/assets/portrait.md) and its precomputed landmarks. Choose **Demo image → Open local image** to try a photo or **Start camera** for live tracking. Camera access requires HTTPS or localhost. No build or API key is needed.
+Visit [localhost:4780](http://localhost:4780/). No build or API key is needed. Camera access requires HTTPS or localhost.
+
+1. **Select a face** in the group photo or thumbnail strip. Inspect facial movements, head pose, lighting and sharpness. Switch between numbered boxes, mesh, points and blur. Zoom to a face or download a square crop.
+2. **Try the [sample clip](https://sebby1770.github.io/face-detection-app/#video)** or choose **Group photo → Sample clip**. Press **Scan video** to see the face count change at three and six seconds. Click a segment or the chart to jump to that moment. **Best frame** favors the largest group, then a combination of sharpness, lighting, framing, head pose and eye openness. This heuristic helps compare shots from a scene. It does not measure detection confidence.
+3. **Open media** accepts multiple images and videos. You can also drag files in or paste an image. **Start camera** tracks live and keeps a rolling history of up to 1,500 samples. Freezing the preview leaves the camera running. Choose **Stop camera** to release it.
+4. **Export results** saves the full processed frame as PNG, measurements as CSV or landmarks as JSON. A timeline export includes samples with zero faces. Positions are relative to the unmirrored source frame. Photos are scaled to at most 2,880 pixels on the longest side and video to 1,600.
+
+Detect uses the [bundled MediaPipe model](web/studio/vendor/README.md) to find up to 12 faces per frame. The [sample photos](web/detect/assets/friends.md) include precomputed landmarks for a fast first view. The sample video, camera and local files run through the detector. For photos, an optional extra pass scans overlapping regions for smaller faces. Video scanning uses roughly three samples per second up to 300 evenly spaced observations per file.
+
+**Privacy and limits.** Track numbers follow position and motion within a session. They can change after occlusions, cuts or seeking and do not identify people. Small faces and brief appearances can be missed. Check every mask before sharing, and use Redact for manual corrections. Measurement files can contain sensitive data even when exported from a blurred preview. Closing the tab clears the session. Downloads remain on your device.
+
+## Faces Studio
+
+Choose [Studio](https://sebby1770.github.io/face-detection-app/studio.html) for the ten interactive modes. The demo starts with a [generated portrait](web/studio/assets/portrait.md) and its precomputed landmarks. Choose **Demo image → Open local image** to try a photo or **Start camera** for live tracking.
 
 | Mode | How to use it |
 | --- | --- |
@@ -104,6 +117,7 @@ pipeline.py         redaction + overlay
 attendance/         recognition, SQLite, GUI, API
 faces.py            unified dispatcher
 web/                Pages site, redaction and attendance desks
+web/detect/         face inspector, video timeline and sample media
 web/studio/         on-device tracking, modes and assets
 ```
 

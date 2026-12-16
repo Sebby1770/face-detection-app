@@ -262,3 +262,9 @@ kbd {
   header, main, footer, .faces-nav { padding-left: 1rem; padding-right: 1rem; }
   h1 { font-size: 3rem; }
 }
+@media (max-width: 490px) {
+  .faces-nav { gap: .3rem; padding-inline: .55rem }
+  .faces-nav strong { margin-right: auto; letter-spacing: .08em }
+  .faces-nav button, .faces-nav a { font-size: .78rem; padding-inline: .38rem }
+}
+@media (max-width: 370px) { .faces-nav strong { display: none } }

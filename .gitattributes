@@ -5,3 +5,4 @@ web/studio/vendor/*.task binary
 web/studio/vendor/*.wasm binary
 web/studio/assets/demo.json linguist-generated
 web/studio/assets/icons.svg linguist-generated
+web/detect/assets/friends.json linguist-generated

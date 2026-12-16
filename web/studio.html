@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#081417">
+  <meta name="description" content="Explore face tracking, hands-free controls, effects and music with Faces Studio. Camera processing stays in your browser.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>Faces — Studio</title>
+  <link rel="icon" href="./studio/assets/faces.svg">
+  <link rel="preload" as="font" href="./studio/assets/manrope.woff2" type="font/woff2" crossorigin>
+  <link rel="preload" as="image" href="./studio/assets/demo.webp">
+  <link rel="stylesheet" href="./studio/studio.css?v=2">
+  <link rel="stylesheet" href="./studio/visuals.css">
+  <link rel="stylesheet" href="./studio/spatial.css">
+  <link rel="stylesheet" href="./studio/coaching.css">
+  <script type="module" src="./studio/main.js"></script>
+</head>
+<body>
+  <canvas id="particles" aria-hidden="true"></canvas>
+  <a class="skip" href="#modes">Skip to studio modes</a>
+  <header class="bar">
+    <a class="brand" href="./"><img src="./studio/assets/faces.svg" width="35" height="35" alt="">Faces</a>
+    <nav class="desks" aria-label="Workspace">
+      <a href="./"><i data-icon="scan-face"></i>Detect</a>
+      <a href="./studio.html" aria-current="page"><i data-icon="video"></i>Studio</a>
+      <a href="./redact.html#redact"><i data-icon="scan-eye"></i>Redact</a>
+      <a href="./redact.html#attendance"><i data-icon="users-round"></i>Attendance</a>
+    </nav>
+    <div class="utilities">
+      <button id="privacy-info" title="About on-device processing"><i data-icon="shield-check"></i><span>On-device</span></button>
+      <button id="guide" class="round" aria-label="Studio guide" title="Studio guide (?)"><i data-icon="circle-help"></i></button>
+      <button id="preferences" class="round" aria-label="Settings" title="Settings"><i data-icon="settings"></i></button>
+    </div>
+  </header>
+
+  <main>
+    <h1 class="sr">Faces Studio</h1>
+    <div class="workspace">
+      <section class="stage" id="stage" aria-label="Studio preview">
+        <video id="video" playsinline muted hidden></video>
+        <canvas id="output" width="1536" height="1024" aria-label="Processed camera or image preview"></canvas>
+        <div class="hud top">
+          <button id="source" aria-label="Choose input"><span class="lamp"></span><span id="source-name">Demo image</span><i data-icon="chevron-down"></i></button>
+          <div class="tools">
+            <button class="round" id="mirror" aria-label="Mirror preview" aria-pressed="true" title="Mirror preview (M)"><i data-icon="flip-horizontal-2"></i></button>
+            <button class="round" id="expand" aria-label="Expand preview" title="Expand preview (F)"><i data-icon="maximize"></i></button>
+          </div>
+        </div>
+        <div id="banner" hidden role="status"></div>
+        <div class="hud bottom">
+          <span id="status"><i data-icon="scan-face"></i><span id="face-count">Loading…</span><span id="point-count"></span></span>
+          <button class="camera-button" id="camera"><i data-icon="video"></i>Start camera</button>
+          <div class="tools">
+            <button class="round" id="capture" aria-label="Save snapshot" title="Save PNG (S)"><i data-icon="camera"></i></button>
+            <button class="round" id="record" aria-label="Record clip" title="Record clip (R)"><span></span></button>
+          </div>
+        </div>
+        <div id="recording" hidden></div>
+      </section>
+      <aside id="inspector" aria-label="Mode controls">
+        <section id="controls" class="glass">
+          <div class="panel-title">
+            <h2 id="mode-title"></h2>
+            <button id="reset" class="round" aria-label="Reset mode" title="Reset mode"><i data-icon="rotate-ccw"></i></button>
+          </div>
+          <div id="options"></div>
+        </section>
+        <section id="pose" class="glass">
+          <h2><i data-icon="activity"></i>Head pose</h2>
+          <div class="pose-content">
+            <canvas width="360" height="284" id="gimbal" aria-hidden="true"></canvas>
+            <dl>
+              <div><dt>Yaw</dt><dd id="yaw">—</dd></div>
+              <div><dt>Pitch</dt><dd id="pitch">—</dd></div>
+              <div><dt>Roll</dt><dd id="roll">—</dd></div>
+            </dl>
+          </div>
+        </section>
+      </aside>
+    </div>
+    <nav aria-label="Studio modes" class="dock glass" id="modes"></nav>
+  </main>
+  <div id="toast" role="status" hidden></div>
+  <input type="file" id="file" accept="image/png,image/jpeg,image/webp" hidden>
+  <dialog id="dialog" class="glass" aria-labelledby="dialog-title">
+    <div class="panel-title"><h2 id="dialog-title"></h2>
+      <button id="close" class="round" aria-label="Close"><i data-icon="x"></i></button>
+    </div>
+    <div id="dialog-body"></div>
+  </dialog>
+  <noscript>Enable JavaScript to run the local studio.</noscript>
+</body>
+</html>

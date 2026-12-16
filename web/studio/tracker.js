@@ -89,15 +89,15 @@ export function faceSignals({ faceLandmarks, faceBlendshapes, facialTransformati
 }
 
 /** Create on camera start. detect() accepts a video, canvas or decoded image. */
-export async function createTracker() {
+export async function createTracker({ numFaces = 3, runningMode = "VIDEO" } = {}) {
   if (!await FilesetResolver.isSimdSupported()) {
     throw new Error("Live tracking requires a browser with WebAssembly SIMD support.");
   }
   const files = await FilesetResolver.forVisionTasks(vendor);
   const model = await FaceLandmarker.createFromOptions(files, {
     baseOptions: { modelAssetPath: `${vendor}/face_landmarker.task` },
-    runningMode: "VIDEO",
-    numFaces: 3,
+    runningMode,
+    numFaces,
     // Pass smaller background candidates through to landmark verification.
     // Keep the default 0.5 face-presence threshold for the second stage.
     minFaceDetectionConfidence: 0.25,
@@ -108,6 +108,7 @@ export async function createTracker() {
   let previous = -1;
   return {
     detect(source, timestampMs = performance.now()) {
+      if (runningMode === "IMAGE") return faceSignals(model.detect(source));
       // Duplicate or restarted video timestamps must still advance the graph.
       previous = Math.max(Math.round(timestampMs), previous + 1);
       return faceSignals(model.detectForVideo(source, previous));
