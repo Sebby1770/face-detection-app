@@ -1,0 +1,60 @@
+#dialog-body .shutter-start { justify-content: center }
+#shutter {
+  position: absolute;
+  z-index: 2;
+  bottom: clamp(10px, 2vw, 22px);
+  left: 50%;
+  translate: -50% 0;
+  display: flex;
+  align-items: center;
+  width: min(342px, 94%);
+  gap: 12px;
+  padding: 10px 12px;
+  color: #fff;
+  background: #08131fe0;
+  border: 1px solid #ffffff40;
+  border-radius: 21px;
+  box-shadow: 0 8px 24px #04131e36;
+  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(20px);
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+}
+#shutter .shutter-ring {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  color: #85f9f0;
+  font-size: 18px;
+  font-weight: 750;
+  --icon-size: 18px;
+}
+#shutter .shutter-ring::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: conic-gradient(currentColor var(--fill), #ffffff30 0);
+  mask: radial-gradient(transparent 58%, #000 60%);
+}
+#shutter small { display: block; font-size: 12px; color: #b5dde2 }
+#shutter strong { display: block; font-size: 14px; font-weight: 700 }
+#shutter button {
+  margin-left: auto;
+  border: 1px solid #ffffff42;
+  border-radius: 14px;
+  padding: 0 12px;
+  min-height: 38px;
+  background: #ffffff0d;
+  color: white;
+  font-size: 13px;
+}
+#shutter button:hover { background: #ffffff24 }
+@media (max-width: 490px) {
+  #shutter { padding: 7px 9px; gap: 8px; border-radius: 16px }
+  #shutter strong { font-size: 13px }
+  #shutter .shutter-ring { width: 32px; height: 32px; --icon-size: 15px }
+}

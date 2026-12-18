@@ -1,5 +1,13 @@
 # Changelog
 
+## Group photos and video privacy — 2026-12-18
+
+- Added guided group capture with a configurable Smart shutter, a media tray and a four-person sample photo.
+- Added targeted area scans, an interactive 3D landmark viewer and OBJ export.
+- Added photo comparison, filters, contact sheets, CSV reports and ZIP downloads.
+- Added fixed mask regions, three mask styles and silent video export for clips up to three minutes.
+- Updated the floating controls, keyboard interactions and mobile layout. Added a light theme.
+
 ## Face detection — 2026-12-16
 
 - Added a Detect workspace for photos, clips and live camera feeds with up to 12 faces, temporary tracks and a small-face scan for photos.

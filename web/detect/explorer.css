@@ -1,0 +1,84 @@
+#explorer {
+  color-scheme: dark;
+  --text: #f7f7ff;
+  --muted: #bbc1db;
+  --mint: #c1adff;
+  --soft: #ffffff0a;
+  --tint: #b099ff24;
+  --inset-panel: #0d0e21;
+  --line: #e5e6ff24;
+  width: min(94vw, 750px);
+  max-height: 94svh;
+  padding: clamp(14px, 3vw, 24px);
+  color: var(--text);
+  background: linear-gradient(130deg, #282844f5, #15182cf7);
+  border-color: var(--line);
+}
+#explorer[open] { display: grid; gap: 14px }
+#explorer h2 { display: flex; align-items: center; gap: 10px; font-size: 20px; margin: 0; --icon-size: 22px }
+#explorer h2 svg { color: var(--model) }
+#explorer .round { width: 36px; height: 36px; background: var(--soft) }
+#explorer .model-stage {
+  position: relative;
+  height: clamp(255px, 52svh, 540px);
+  border-radius: 16px;
+  box-shadow: inset 0 0 0 1px #c9d0ff21;
+  background:
+    linear-gradient(#cad3ff0a 1px, transparent 1px) center / 32px 32px,
+    linear-gradient(90deg, #cad3ff0a 1px, transparent 1px) center / 32px 32px,
+    radial-gradient(ellipse at center, #242852, #0b0e25 68%, #080b1a);
+}
+#explorer canvas { width: 100%; height: 100%; display: block; cursor: grab; touch-action: none; border-radius: inherit }
+#explorer canvas:active { cursor: grabbing }
+#explorer .model-stage span {
+  position: absolute;
+  left: 13px;
+  padding: 5px 9px;
+  border-radius: 8px;
+  background: #070c21ba;
+  pointer-events: none;
+  font-size: 12px;
+  font-weight: 650;
+}
+#explorer .model-meta { top: 12px; color: var(--model) }
+#explorer .model-angles { bottom: 12px; color: var(--muted); white-space: pre }
+#explorer .model-tools, #explorer .model-export { display: flex; align-items: center; justify-content: space-between; gap: 8px }
+#explorer .model-tools { flex-wrap: wrap; font-size: 13px; font-weight: 650; --icon-size: 17px }
+#explorer .switcher button { padding: 0 12px }
+#explorer .spin { padding: 0 12px; height: 40px; border: 1px solid var(--line); border-radius: 12px }
+#explorer button[aria-pressed=true] { color: var(--model); background: #cedeff1a }
+#explorer .inline button { width: 36px; height: 36px; border-radius: 9px }
+#explorer .model-zoom { width: 48px; text-align: center }
+#explorer p { font-size: 13px; line-height: 1.5; color: var(--muted); margin: 0 }
+#explorer .model-export { padding-top: 14px; gap: 20px; border-top: 1px solid var(--line) }
+#explorer .action {
+  background: #d7cbff;
+  width: auto;
+  justify-content: center;
+  color: #16132b;
+  font-size: 14px;
+  font-weight: 750;
+  white-space: nowrap;
+}
+#explorer .action:hover { background: #ece6ff }
+@media (max-width: 620px) {
+  #explorer[open] { gap: 10px }
+  #explorer .model-stage { height: clamp(245px, 43svh, 425px) }
+  #explorer .model-stage span { font-size: 11px; left: 8px }
+  #explorer .model-tools { justify-content: center }
+  #explorer .model-export { flex-direction: column; align-items: stretch; padding-top: 10px; gap: 10px }
+  #explorer .switcher button { padding: 0 8px; gap: 6px }
+  #explorer p { font-size: 12px }
+}
+@media (max-width: 355px) {
+  #explorer .spin { padding: 0 9px }
+  #explorer .spin .icon { display: none }
+  #explorer .model-stage span { padding: 3px 6px; left: 5px }
+  #explorer .model-angles { bottom: 5px }
+  #explorer .model-meta { top: 5px }
+}
+@media (max-height: 650px) {
+  #explorer[open] { padding: 10px; gap: 7px }
+  #explorer .model-stage { height: clamp(185px, 36svh, 230px) }
+  #explorer .model-export { gap: 7px; padding-top: 7px }
+}

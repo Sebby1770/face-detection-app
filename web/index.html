@@ -3,15 +3,19 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#091113">
-  <meta name="description" content="Detect and track faces in photos, video or a live camera. Inspect face landmarks, find group photos and export results on your device.">
+  <meta name="theme-color" content="#101121">
+  <meta name="description" content="Detect and track faces in photos, video or a live camera. Inspect face landmarks, compare group shots and export results on your device.">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
   <title>Faces — Face detection</title>
   <link rel="icon" href="./studio/assets/faces.svg">
   <link rel="preload" as="font" href="./studio/assets/manrope.woff2" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="./studio/studio.css?v=2">
-  <link rel="stylesheet" href="./detect/detect.css">
-  <script type="module" src="./detect/main.js"></script>
+  <link rel="stylesheet" href="./detect/detect.css?v=3">
+  <link rel="stylesheet" href="./detect/shutter.css">
+  <link rel="stylesheet" href="./detect/review.css">
+  <link rel="stylesheet" href="./detect/explorer.css">
+  <link rel="preload" as="image" href="./detect/assets/coast.webp">
+  <script type="module" src="./detect/main.js?v=3"></script>
 </head>
 <body class="detect">
   <canvas id="particles" aria-hidden="true"></canvas>
@@ -26,6 +30,7 @@
     </nav>
     <div class="utilities">
       <button id="privacy-info" title="About on-device processing"><i data-icon="shield-check"></i><span>On-device</span></button>
+      <button id="theme" class="round" aria-label="Switch to light mode"><i data-icon="sun"></i></button>
       <button id="guide" class="round" aria-label="Detection guide" title="Detection guide (?)"><i data-icon="circle-help"></i></button>
       <button id="preferences" class="round" aria-label="Settings" title="Settings"><i data-icon="settings"></i></button>
     </div>
@@ -44,14 +49,17 @@
           <div id="paper">
             <canvas id="image" width="1536" height="1024" aria-label="Face detection preview"></canvas>
             <div id="markers"></div>
+            <div id="draw-layer" hidden><div id="draft" hidden></div></div>
           </div>
           <div class="floatbar">
-            <button id="inputs" title="Change source"><i data-icon="image"></i><span>Group photo</span><i data-icon="chevron-down"></i></button>
+            <button id="inputs" title="Change source"><i data-icon="image"></i><span>Coast trip</span><i data-icon="chevron-down"></i></button>
             <div class="image-buttons">
+              <button id="scan-area" class="round" title="Scan an area for missed faces" aria-label="Scan an area for missed faces" aria-pressed="false"><i data-icon="scan-line"></i></button>
               <button id="peek" title="Hide overlays (O)" aria-label="Hide overlays" aria-pressed="false"><i data-icon="eye"></i></button>
               <button id="enlarge" title="Expand view (F)" aria-label="Expand view"><i data-icon="maximize"></i></button>
             </div>
           </div>
+          <section id="shutter" hidden></section>
           <div id="busy" role="status" hidden>
             <span class="spinner"></span><span id="progress"></span>
             <button id="cancel" class="round" aria-label="Cancel"><i data-icon="x"></i></button>
@@ -62,7 +70,7 @@
             <button data-view="boxes" aria-pressed="true"><i data-icon="scan"></i>Boxes</button>
             <button data-view="mesh" aria-pressed="false"><i data-icon="waypoints"></i>Mesh</button>
             <button data-view="points" aria-pressed="false"><i data-icon="grid-3x3"></i>Points</button>
-            <button data-view="blur" aria-pressed="false"><i data-icon="blend"></i>Blur</button>
+            <button data-view="blur" aria-pressed="false"><i data-icon="shield-check"></i>Mask</button>
           </div>
           <div class="zoom">
             <button id="minus" title="Zoom out" aria-label="Zoom out"><i data-icon="minus"></i></button>
@@ -79,9 +87,17 @@
             <input id="scrub" aria-label="Seek through clip" type="range" min="0" max="1" step="any" value="0">
             <span id="duration"></span>
           </div>
+          <button id="capture" class="action" title="Add this frame to your media"><i data-icon="camera"></i>Capture</button>
+          <button id="smart" class="action"><i data-icon="timer"></i>Smart shutter</button>
           <button id="scan" class="action"><i data-icon="chart-column"></i>Scan video</button>
           <button id="best" class="action" disabled><i data-icon="sparkles"></i>Best frame</button>
         </div>
+      </section>
+      <section id="queue" class="queue-row glass" aria-label="Media tray">
+        <div class="inline" id="files" role="group" aria-label="Opened media"></div>
+        <button class="round" id="add" title="Add media" aria-label="Add media"><i data-icon="plus"></i></button>
+        <button class="round" id="clear" title="Clear imported media" aria-label="Clear imported media" hidden><i data-icon="trash-2"></i></button>
+        <button class="action" id="batch"><i data-icon="layout-grid"></i>Batch review</button>
       </section>
       <section id="timeline" class="glass" aria-label="Timeline" hidden>
           <div class="row">
@@ -100,18 +116,28 @@
           </div>
         </div>
         <div id="portraits" role="group" aria-label="Select a face"></div>
+        <div id="mask-tools" hidden>
+          <div class="switcher" role="group" aria-label="Mask style" id="mask-styles">
+            <button data-style="blur" aria-pressed="true">Blur</button>
+            <button data-style="pixelate" aria-pressed="false">Pixelate</button>
+            <button data-style="solid" aria-pressed="false">Solid</button>
+          </div>
+          <div id="mask-padding"></div>
+          <div class="inline">
+            <button class="action" id="draw-mask" aria-pressed="false"><i data-icon="square-dashed"></i>Draw mask</button>
+            <button class="round" id="undo-mask" title="Undo last mask" aria-label="Undo last mask" disabled><i data-icon="undo-2"></i></button>
+          </div>
+          <p class="note" id="mask-hint"></p>
+        </div>
         <div id="no-results" hidden>
           <i data-icon="scan-face"></i>
           <h2>No faces detected</h2>
-          <p>Try a brighter frame with larger, front-facing subjects.</p>
+          <p>Try a brighter frame or scan a smaller area of a photo.</p>
         </div>
         <div id="analysis">
           <div class="row face-head">
             <h3><span class="bead" id="subject-color"></span><span id="subject"></span></h3>
-            <div class="inline">
-              <button class="round" id="isolate" title="Zoom to face" aria-label="Zoom to face"><i data-icon="focus"></i></button>
-              <button class="round" id="save-face" title="Download face crop" aria-label="Download face crop"><i data-icon="crop"></i></button>
-            </div>
+            <button id="shot" title="View shot quality"><span id="score"></span><span>Shot score</span></button>
           </div>
           <div id="dimensions"></div>
           <div class="switcher" id="tabs" role="group" aria-label="Face measurements">
@@ -130,17 +156,17 @@
           </div>
           <p id="tip" hidden></p>
         </div>
-        <button id="export" class="action"><i data-icon="download"></i>Export results<i data-icon="chevron-down"></i></button>
+        <div id="face-tools" class="inline">
+          <button id="isolate" class="action" aria-label="Zoom to face" title="Zoom to face"><i data-icon="focus"></i><span>Zoom</span></button>
+          <button id="explore" class="action" title="Explore 3D landmarks"><i data-icon="box"></i>3D view</button>
+          <button id="save-face" class="action" aria-label="Save crop" title="Download face crop"><i data-icon="crop"></i>Save crop</button>
+        </div>
+        <button id="export" class="action primary"><i data-icon="download"></i>Export results<i data-icon="chevron-down"></i></button>
       </aside>
     </div>
     <div class="statusline">
       <div class="inline"><span class="lamp"></span><span id="state">Loading sample</span></div>
       <div class="inline metadata"><span id="size"></span><span id="landmarks"></span></div>
-    </div>
-    <div class="queue-row glass" id="queue" hidden>
-      <div class="inline" id="files" role="group" aria-label="Opened media"></div>
-      <button class="round" id="add" title="Add media" aria-label="Add media"><i data-icon="plus"></i></button>
-      <button class="round" id="clear" title="Clear media" aria-label="Clear media"><i data-icon="trash-2"></i></button>
     </div>
     <div id="drop" hidden><i data-icon="image-plus"></i>Drop photos or videos to detect faces</div>
   </main>
@@ -149,6 +175,45 @@
   <dialog class="glass" id="dialog" aria-labelledby="dialog-title">
     <div class="panel-title"><h2 id="dialog-title"></h2><button id="close" class="round" aria-label="Close"><i data-icon="x"></i></button></div>
     <div id="dialog-body"></div>
+  </dialog>
+  <dialog id="review" class="glass" aria-labelledby="review-title">
+    <div class="row">
+      <h2 id="review-title"><i data-icon="layout-grid"></i>Batch review</h2>
+      <button class="round" id="exit-review" aria-label="Close review"><i data-icon="x"></i></button>
+    </div>
+    <p id="review-status" role="status"></p>
+    <progress id="review-progress" aria-label="Batch progress" hidden></progress>
+    <div id="review-controls" class="inline">
+      <button class="action" id="review-add"><i data-icon="image-plus"></i>Add photos</button>
+      <input id="review-input" type="file" accept="image/*" multiple hidden>
+      <select id="filter" aria-label="Filter photos">
+        <option value="all">All photos</option><option value="group">Group shots</option>
+        <option value="blink">Possible blinks</option><option value="faces">With faces</option>
+        <option value="empty">No faces</option><option value="errors">Couldn’t open</option>
+      </select>
+      <select id="sort" aria-label="Sort photos">
+        <option value="best">Most faces first</option><option value="quality">Highest quality</option>
+        <option value="name">File name</option><option value="original">Original order</option>
+      </select>
+      <button id="compare" class="action" aria-pressed="false"><i data-icon="columns-2"></i>Compare</button>
+    </div>
+    <div id="review-grid"></div>
+    <div id="review-footer">
+      <div class="inline">
+        <button id="select-all" class="subtle">Select all</button>
+        <span id="selection"></span>
+      </div>
+      <div class="inline">
+        <select id="batch-format" aria-label="Export format">
+          <option value="sheet">Contact sheet</option><option value="csv">Photo report · CSV</option>
+          <option value="crops">Face crops · ZIP</option><option value="boxes">With boxes · ZIP</option>
+          <option value="blur">Blurred · ZIP</option><option value="solid">Solid masks · ZIP</option>
+        </select>
+        <button id="batch-download" class="action primary"><i data-icon="download"></i>Export</button>
+        <button id="cancel-batch" class="action" hidden>Cancel</button>
+      </div>
+    </div>
+    <p class="note" id="batch-note"></p>
   </dialog>
   <noscript>Enable JavaScript to detect faces in your browser.</noscript>
 </body>

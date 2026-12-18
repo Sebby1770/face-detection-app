@@ -14,14 +14,30 @@ python3 -m http.server 4780 --bind 127.0.0.1 --directory web
 
 Visit [localhost:4780](http://localhost:4780/). No build or API key is needed. Camera access requires HTTPS or localhost.
 
-1. **Select a face** in the group photo or thumbnail strip. Inspect facial movements, head pose, lighting and sharpness. Switch between numbered boxes, mesh, points and blur. Zoom to a face or download a square crop.
-2. **Try the [sample clip](https://sebby1770.github.io/face-detection-app/#video)** or choose **Group photo → Sample clip**. Press **Scan video** to see the face count change at three and six seconds. Click a segment or the chart to jump to that moment. **Best frame** favors the largest group, then a combination of sharpness, lighting, framing, head pose and eye openness. This heuristic helps compare shots from a scene. It does not measure detection confidence.
-3. **Open media** accepts multiple images and videos. You can also drag files in or paste an image. **Start camera** tracks live and keeps a rolling history of up to 1,500 samples. Freezing the preview leaves the camera running. Choose **Stop camera** to release it.
-4. **Export results** saves the full processed frame as PNG, measurements as CSV or landmarks as JSON. A timeline export includes samples with zero faces. Positions are relative to the unmirrored source frame. Photos are scaled to at most 2,880 pixels on the longest side and video to 1,600.
+### Try it without a camera
 
-Detect uses the [bundled MediaPipe model](web/studio/vendor/README.md) to find up to 12 faces per frame. The [sample photos](web/detect/assets/friends.md) include precomputed landmarks for a fast first view. The sample video, camera and local files run through the detector. For photos, an optional extra pass scans overlapping regions for smaller faces. Video scanning uses roughly three samples per second up to 300 evenly spaced observations per file.
+| Task | How to try it |
+| --- | --- |
+| Explore one face | Select a numbered box or thumbnail in [Coast trip](https://sebby1770.github.io/face-detection-app/). Switch between boxes, mesh, points and masks. **3D view** lets you rotate a face with the pointer or arrow keys. Export its approximate, unmirrored wireframe as an OBJ containing points and edges. |
+| Compare two group shots | Open [Batch review](https://sebby1770.github.io/face-detection-app/#review). Uncheck **Studio portrait** and choose **Compare**. The two cards show averages across each group. Select a photo to inspect individual faces. |
+| Find a moment in a clip | Open the [sample video](https://sebby1770.github.io/face-detection-app/#video) and choose **Scan video**. Click the chart or a time to jump. The sample changes from one face to two at three seconds and to three at six seconds. |
+| Mask a video | Choose **Mask** and select blur, pixelation or solid fill. **Draw mask** adds a rectangle that stays in the same place throughout the clip. Choose **Export results → Masked video**. Keep the tab visible while it processes in real time. |
 
-**Privacy and limits.** Track numbers follow position and motion within a session. They can change after occlusions, cuts or seeking and do not identify people. Small faces and brief appearances can be missed. Check every mask before sharing, and use Redact for manual corrections. Measurement files can contain sensitive data even when exported from a blurred preview. Closing the tab clears the session. Downloads remain on your device.
+### Your own photos, video and camera
+
+- **Open media** replaces the tray. Use **+** to append files, or drag files in and paste images. On a photo, use the scan icon in the upper right to draw a box around a small face that was missed. Include some space around the head. The additional detections follow that file into batch review.
+- **Batch review** works on photos in the tray. Sort by face count, shot quality, name or original order. Filter for groups, possible blinks, empty shots or errors. Export selected shots as a contact sheet, CSV report or ZIP of individual crops, annotated images or masked images. Sheets use 12 photos per page. ZIP exports are limited to 256 MiB.
+- **Start camera** enables tracking and keeps up to 1,500 recent samples. **Capture** adds a still to the tray. **Smart shutter** waits for the requested group size and optional open eyes, smiles and steady poses. A broken condition restarts the countdown. Captures include masks when the Mask overlay is visible. Freezing leaves the camera on. Stop the camera to release it. Opening Batch review stops the camera.
+- **Best frame** favors more visible faces, then uses sharpness, lighting, framing, head pose and eye openness to compare shots. The score is a heuristic for choosing a frame within a scene. It does not measure detection confidence.
+- **Export results** includes full-frame PNG, measurement CSV and landmark JSON. Timeline exports include samples with zero faces. Coordinates refer to the unmirrored source. Photos are processed at up to 2,880 pixels on the long side, video at 1,600. Masked video exports are silent, limited to three minutes and 1,280 pixels on the long side. Recording support and output format depend on the browser.
+
+### Privacy and detection limits
+
+Detect uses the [bundled MediaPipe model](web/studio/vendor/README.md) to find up to 12 visible faces. The [coastal group](web/detect/assets/coast.md) and [other samples](web/detect/assets/friends.md) use synthetic images. Sample stills have precomputed landmarks for fast loading. Local uploads, the sample clip and live video run through the detector. An extra scan of overlapping photo regions helps find small faces. Video timelines use roughly three samples per second, capped at 300 observations per file.
+
+Track numbers follow position and motion. They can change across cuts, overlaps or seeking and do not identify people. **Check every mask before sharing.** Small faces and quick appearances may be missed. When no face is detected, Mask covers the entire frame. Masked ZIPs include fixed regions and cover every detected face, including temporarily revealed ones. Contact sheets, crops and annotated exports show original imagery. Measurements and OBJ files can also be sensitive. Hiding overlays produces a clean preview and clean image export.
+
+Media and measurements stay in the browser session. Only the light or dark theme preference is saved by Detect. Refresh to clear the session. Files you downloaded remain on your device.
 
 ## Faces Studio
 

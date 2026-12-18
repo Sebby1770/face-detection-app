@@ -1,6 +1,6 @@
-import { $, element, icon } from '../studio/ui.js?v=2';
+import { $, element, icon } from '../studio/ui.js?v=3';
 import { showPose } from '../studio/mesh.js?v=2';
-import { color, drawCrop, label } from './preview.js';
+import { color, drawCrop, label } from './preview.js?v=3';
 
 const measurements = {
   signals: [
@@ -45,6 +45,8 @@ export function createInspector(select) {
     const index = frame.faces.findIndex(face => face.id === selected);
     if (index < 0) return;
     const face = frame.faces[index], q = frame.quality[index];
+    $('score').textContent = q.score;
+    $('score').style.setProperty('--quality', q.score + '%');
     $('subject').textContent = label(selected);
     $('subject-color').style.setProperty('--color', color(selected));
     $('dimensions').textContent = Math.round(face.width * frame.canvas.width) + ' × ' +
@@ -63,7 +65,7 @@ export function createInspector(select) {
 
   function render(next, id, hide, refresh = false) {
     const ids = next.faces.map(face => face.id).join(',');
-    const changed = ids !== lastIds;
+    const changed = ids !== lastIds || next.canvas !== frame?.canvas;
     const switched = selected !== id;
     const now = performance.now();
     const draw = refresh || changed || switched || hide !== blurred || !lastPaint || now - lastPaint > 120;
@@ -118,6 +120,7 @@ export function createInspector(select) {
   for (const button of $('tabs').children) button.onclick = () => showTab(button.dataset.tab);
   $('prev').onclick = () => step(-1);
   $('next').onclick = () => step(1);
+  $('shot').onclick = () => showTab('quality');
   showTab('signals');
   return { render, step };
 }

@@ -1,0 +1,11 @@
+# Coastal group
+
+This synthetic group photo was generated with ImageGen for the built-in demo. The app uses a WebP conversion at quality 91 and precomputed landmarks from the same detector used for uploads.
+
+## Generation prompt
+
+Use case: photorealistic-natural
+Asset type: landscape 3:2 photograph, for use as a real camera sample for a multi-face detector. The entire image is a photo, NO UI NO MARKINGS.
+Primary request: A stunning, premium outdoor editorial group selfie of exactly FOUR diverse stylish adult friends on vacation, shot in a single row across the image, leaning in and smiling directly at the camera. Close shoulder-up framing with 4 clear, distinct, evenly lit faces, sun on hair, authentic candid smiles with open eyes looking at camera. Warm blue sea and soft sunlit limestone cliffs of the Mediterranean with faint coastal houses and gorgeous pale blue sky in the defocused distance. Summery optimistic airy saturated authentic analog film photography. Rich turquoise water, coral, deep teal, ecru, sunny golden skin.
+Subjects from left to right: beautiful woman with dark curly brown ringlets, olive skin, coral orange linen shirt, a beaming smile; handsome Black man, very short cropped hair, scruffy close beard, ivory relaxed tee, open smile; beautiful East Asian woman, windblown long black hair, yellow-gold top, smiling sweetly with teeth; handsome white man medium tousled light brown wavy hair, stubble, slate blue linen shirt with a natural smile.
+Composition: four heads comfortably separated, subtly different heights, faces at horizontal center positions 15%, 38%, 61%, 84%. The center of each face around mid height of photo, eye lines between 40 and 50 percent down, faces are large with visible shoulders and upper chests below and all hairlines fully present. Leave 12% air above tallest head, no cut heads. Faces at edges lean very slightly inward but mostly upright. Slightly high camera. Warm hazy rim light from upper left, bright open shade on faces, natural pores skin, individual hair strands, high-end lifestyle reportage, incredible clear detail. No glasses, no hats, no hands or arms visible, no extreme distortions, no captions labels icons text overlays frames logos watermark.

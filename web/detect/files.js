@@ -1,7 +1,7 @@
-import { element } from '../studio/ui.js?v=2';
+import { element } from '../studio/ui.js?v=3';
 import { sampleFrame, summarize, toCSV } from './timeline.js';
 
-function download(blob, name) {
+export function download(blob, name) {
   const anchor = element('a');
   anchor.href = URL.createObjectURL(blob);
   anchor.download = name;

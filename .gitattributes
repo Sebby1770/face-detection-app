@@ -6,3 +6,4 @@ web/studio/vendor/*.wasm binary
 web/studio/assets/demo.json linguist-generated
 web/studio/assets/icons.svg linguist-generated
 web/detect/assets/friends.json linguist-generated
+web/detect/assets/coast.json linguist-generated

@@ -1,9 +1,11 @@
-import { element } from '../studio/ui.js?v=2';
-import { createDetector } from './detector.js';
+import { analyzePhoto } from './batch.js';
+import { element } from '../studio/ui.js?v=3';
+import { createDetector, focusRegion, mergeRegion } from './detector.js?v=3';
 import { groupQuality, inspectFace, isBetterFrame } from './quality.js';
 import { ensureVideoDuration, sampleFrame, scanVideo, summarize } from './timeline.js';
 
-export const group = { name: 'Group photo', demo: './detect/assets/friends' };
+export const coast = { name: 'Coast trip', demo: './detect/assets/coast' };
+export const group = { name: 'City friends', demo: './detect/assets/friends' };
 export const sampleVideo = { name: 'Sample clip', type: 'video/mp4', clip: './detect/assets/sample.mp4' };
 export const portrait = { name: 'Studio portrait', demo: './studio/assets/demo' };
 
@@ -52,6 +54,8 @@ export function createMedia({ onFrame, onSource, busy, notice, onTimeline, onPla
   let detector, loadingDetector, sourceTask, scanTask, url;
   let lastSample, lastDraw, lastTime, lastFresh, raf, started;
   let current, frame, best, samples = [], summary;
+  // Keep targeted detections attached to this File object only, including in batch exports.
+  const areaResults = new WeakMap();
   let pausedForReview = false;
   const prefs = { mirror: true, facing: 'user', deep: true };
   async function model() {
@@ -87,29 +91,6 @@ export function createMedia({ onFrame, onSource, busy, notice, onTimeline, onPla
     samples = [];
     summary = null;
     current = frame = null;
-  }
-
-  async function photo(item, signal) {
-    const image = new Image();
-    if (item.demo) image.src = item.demo + '.webp';
-    else image.src = url = URL.createObjectURL(item);
-    await image.decode();
-    signal.throwIfAborted();
-    const canvas = surface(image, 2880);
-    let faces;
-    if (item.demo) {
-      const result = await fetch(item.demo + '.json', { signal });
-      const data = await result.json();
-      faces = Array.isArray(data) ? data : [{ ...data, id: 1 }];
-    } else {
-      URL.revokeObjectURL(url);
-      url = undefined;
-      const engine = await model();
-      signal.throwIfAborted();
-      faces = await engine.scan(canvas, { deep: prefs.deep });
-    }
-    signal.throwIfAborted();
-    return { ...report(canvas, faces), demo: Boolean(item.demo) };
   }
 
   function remember(next) {
@@ -221,7 +202,7 @@ export function createMedia({ onFrame, onSource, busy, notice, onTimeline, onPla
     const moving = Boolean(item.live || item.type?.startsWith('video/'));
     busy(item.live ? 'Starting camera…' : item.demo ? 'Opening sample…' : moving ? 'Opening clip…' : 'Detecting faces…');
     try {
-      const loaded = moving ? await begin(item, task.signal) : await photo(item, task.signal);
+      const loaded = moving ? await begin(item, task.signal) : await analyzePhoto(item, { detector: model, deep: prefs.deep, areaResults, signal: task.signal });
       task.signal.throwIfAborted();
       frame = loaded;
       current = { item, moving, live: Boolean(item.live), name: item.name };
@@ -241,6 +222,40 @@ export function createMedia({ onFrame, onSource, busy, notice, onTimeline, onPla
       if (item !== group) return open(group);
       release();
       busy('');
+    }
+  }
+
+  async function scanArea(box) {
+    if (!current || current.moving || scanTask) return;
+    const { canvas, faces } = frame;
+    const { width, height } = canvas;
+    const task = scanTask = new AbortController();
+    const tile = focusRegion(box, width, height);
+    const patch = element('canvas');
+    patch.width = patch.height = Math.min(768, Math.max(tile.side, 240));
+    busy('Searching area…');
+    try {
+      const engine = await model();
+      task.signal.throwIfAborted();
+      patch.getContext('2d').drawImage(canvas, tile.x, tile.y, tile.side, tile.side, 0, 0, patch.width, patch.height);
+      const found = await engine.scan(patch, { deep: false });
+      task.signal.throwIfAborted();
+      const merged = mergeRegion(faces, found, box, tile, width, height);
+      const added = merged.length - faces.length;
+      if (added) {
+        areaResults.set(current.item, merged);
+        frame = { ...report(canvas, merged), demo: frame.demo };
+        emit();
+      }
+      notice(added ? 'Added ' + added + (added === 1 ? ' face' : ' faces') + ' to this view.' : 'No additional faces found.');
+    } catch (error) {
+      if (!task.signal.aborted) notice(error.message || 'Could not scan that area.');
+    } finally {
+      patch.width = 0;
+      if (scanTask === task) {
+        scanTask = null;
+        busy('');
+      }
     }
   }
 
@@ -283,8 +298,15 @@ export function createMedia({ onFrame, onSource, busy, notice, onTimeline, onPla
   }
 
   return {
-    open, prefs, scan,
-    cancel() { if (scanTask) scanTask.abort(); else open(group); },
+    open, prefs, scan, scanArea, model, areaResults,
+    cancel() {
+      if (!scanTask) return open(coast);
+      scanTask.abort();
+      if (!current?.moving) {
+        scanTask = null;
+        busy('');
+      }
+    },
     get current() { return current; },
     get frame() { return frame; },
     get best() { return best; },

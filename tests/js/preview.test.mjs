@@ -51,3 +51,20 @@ test('blur masks every face except explicit reveals and covers the frame if trac
   composite(dest, { canvas, faces: [] }, 'blur', settings);
   assert.deepEqual(draws.at(-1), [tile, 0, 0, canvas.width, canvas.height]);
 });
+
+test('dragging in reverse and in a mirrored preview always stores unmirrored source regions', async () => {
+  const { rectangle } = await import('../../web/detect/selection.js');
+  const a = { x: .125, y: .25 }, b = { x: .375, y: .75 };
+  assert.deepEqual(rectangle(b, a, false), { x: .25, y: .5, width: .25, height: .5 });
+  assert.deepEqual(rectangle(a, b, true), { x: .75, y: .5, width: .25, height: .5 });
+});
+
+test('the four-person demo exposes complete, finite geometry for the inspector and 3D export', () => {
+  const coast = JSON.parse(readFileSync(new URL('../../web/detect/assets/coast.json', import.meta.url)));
+  assert.deepEqual(coast.map(f => f.id), [1, 2, 3, 4]);
+  for (const f of coast) {
+    assert.equal(f.points.length, 478);
+    assert.ok(f.points.every(p => [p.x, p.y, p.z].every(Number.isFinite)));
+    assert.ok([f.smile, f.blinkLeft, f.blinkRight, f.browRaise, f.jawOpen].every(Number.isFinite));
+  }
+});

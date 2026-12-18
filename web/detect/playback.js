@@ -1,4 +1,4 @@
-import { $, clamp, element, icon, timecode } from '../studio/ui.js?v=2';
+import { $, clamp, element, icon, timecode } from '../studio/ui.js?v=3';
 
 export function createPlayback(media) {
   let samples, summary;
@@ -6,6 +6,7 @@ export function createPlayback(media) {
   const canvas = $('trace');
 
   function configure({ moving, live }) {
+    $('smart').hidden = $('capture').hidden = !live;
     $('transport').hidden = !moving;
     $('viewer').parentElement.classList.toggle('motion', moving);
     $('scan').hidden = $('scrub').hidden = $('duration').hidden = live;

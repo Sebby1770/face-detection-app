@@ -82,3 +82,19 @@ test("portrait, landscape and square grids cover edges without gaps", () => {
     }
   }
 });
+
+test("a targeted scan is square at an edge and appends only new faces centered inside the selection", async () => {
+  const { focusRegion, mergeRegion } = await import("../../web/detect/detector.js");
+  const selection = box(.95, .5, .1, .4);
+  const region = focusRegion(selection, 1000, 500);
+  assert.deepEqual(region, { x: 750, y: 125, side: 250 });
+  const previous = [{ ...box(.12), id: 1 }];
+  const detection = { ...box(.8, .5, .2, .3), points: [{ x: .8, y: .5, z: -.2 }] };
+  const nearby = { ...detection, x: .3 };
+  const merged = mergeRegion(previous, [nearby, detection, detection], selection, region, 1000, 500);
+  assert.equal(merged.length, 2);
+  assert.equal(merged[0], previous[0]);
+  assert.equal(merged[1].id, 2);
+  assert.deepEqual(merged[1].points, [{ x: .95, y: .5, z: -.05 }]);
+  assert.deepEqual(mergeRegion(merged, [detection], selection, region, 1000, 500), merged);
+});

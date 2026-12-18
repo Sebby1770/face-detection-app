@@ -1,7 +1,8 @@
-import { $, clamp, element, icon } from '../studio/ui.js?v=2';
+import { paintMasks } from './masks.js';
+import { $, clamp, element, icon } from '../studio/ui.js?v=3';
 import { drawFace } from '../studio/mesh.js?v=2';
 
-const colors = ['#70fac9', '#bea2ff', '#ffb479', '#85cdff', '#ff98bf', '#f3e16c'];
+const colors = ['#67ffcb', '#c2a1ff', '#ffc66c', '#68d4ff', '#ff98bf', '#f3e16c'];
 export const color = id => colors[(id - 1) % colors.length];
 export const number = id => String(id).padStart(2, '0');
 export const label = id => 'Face ' + number(id);
@@ -79,17 +80,7 @@ export function composite(dest, frame, view, settings) {
   }
   ctx.drawImage(canvas, 0, 0);
   if (view === 'blur') {
-    // Reduce detail *before* smoothing, so the exported pixels are obscured
-    // even where canvas filter support is unavailable.
-    const tiny = settings.tile;
-    const masks = faces.length ? faces : [{ x: .5, y: .5, width: 1, height: 1 }];
-    for (const face of masks) {
-      if (settings.revealed.has(face.id)) continue;
-      const { x, y, w, h } = bounds(face, settings.padding);
-      const region = [x * width, y * height, w * width, h * height];
-      tiny.getContext('2d').drawImage(canvas, ...region, 0, 0, tiny.width, tiny.height);
-      ctx.drawImage(tiny, ...region);
-    }
+    paintMasks(ctx, canvas, faces, settings);
   } else if (view === 'points' || view === 'mesh') {
     for (const face of faces) drawFace(ctx, face, {
       view, color: color(face.id), opacity: settings.opacity, dots: true,
@@ -104,7 +95,7 @@ export function composite(dest, frame, view, settings) {
 
 export function createPreview(select, update) {
   const viewport = $('viewport'), paper = $('paper'), markers = $('markers');
-  const settings = { tile: element('canvas'), revealed: new Set(), padding: .28, opacity: 90 };
+  const settings = { manual: [], maskStyle: 'blur', tile: element('canvas'), revealed: new Set(), padding: .28, opacity: 90 };
   settings.tile.width = settings.tile.height = 6;
   const nodes = new Map();
   let zoom = 1, offsetX = 0, offsetY = 0, drag;
@@ -129,6 +120,9 @@ export function createPreview(select, update) {
     offsetY = clamp(offsetY, -my, my);
     Object.assign(paper.style, { width: dw + 'px', height: dh + 'px', transform: 'translate(' + offsetX + 'px,' + offsetY + 'px)' });
     paper.classList.toggle('pan', zoom > 1);
+    $('isolate').querySelector('span').textContent = zoom > 1 ? 'Reset' : 'Zoom';
+    $('isolate').title = zoom > 1 ? 'Reset zoom' : 'Zoom to face';
+    $('isolate').setAttribute('aria-label', $('isolate').title);
     $('fit').textContent = Math.round(zoom * 100) + '%';
     $('minus').disabled = zoom <= 1;
     $('plus').disabled = zoom >= 6;
@@ -145,6 +139,8 @@ export function createPreview(select, update) {
     }
     if (hidden) return;
     const paperRect = paper.getBoundingClientRect(), viewportRect = viewport.getBoundingClientRect();
+    const occupied = $('inputs').getBoundingClientRect().right - viewportRect.left;
+    const right = $('peek').parentElement.getBoundingClientRect().left - viewportRect.left;
     for (const face of frame.faces) {
       const { id } = face;
       if (!nodes.has(id)) {
@@ -163,9 +159,9 @@ export function createPreview(select, update) {
       node.classList.toggle('hit', view !== 'boxes');
       const y = paperRect.y - viewportRect.y + box.y * paperRect.height;
       const x = paperRect.x - viewportRect.x + box.x * paperRect.width;
-      const underTools = x < $('inputs').offsetWidth + 24 || x > viewportRect.width - 146;
+      const underTools = x < occupied + 3 || x + 45 > right;
       const compact = viewportRect.width < 560;
-      const clearY = compact ? 64 : innerHeight <= 790 ? 77 : 89;
+      const clearY = compact ? 64 : innerHeight <= 824 ? 77 : 89;
       node.classList.toggle('inside', y < (underTools ? clearY : 32));
       Object.assign(node.style, { left: box.x * 100 + '%', top: box.y * 100 + '%', width: box.w * 100 + '%', height: box.h * 100 + '%' });
     }
@@ -222,7 +218,7 @@ export function createPreview(select, update) {
     resetZoom();
   };
   paper.onpointerdown = event => {
-    if (zoom <= 1) return;
+    if (zoom <= 1 || !$('draw-layer').hidden) return;
     drag = { x: event.clientX, y: event.clientY, left: offsetX, top: offsetY };
   };
   paper.onpointermove = event => {

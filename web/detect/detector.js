@@ -222,3 +222,23 @@ export async function createDetector() {
     },
   };
 }
+
+// Expand a hand-drawn selection into a square crop. Keep the crop inside
+// the image so an edge selection never distorts its aspect ratio.
+export function focusRegion(box, width, height) {
+  const side = Math.min(width, height, Math.max(1, Math.ceil(1.25 * Math.max(box.width * width, box.height * height))));
+  return {
+    x: Math.max(0, Math.min(width - side, Math.round(box.x * width - side / 2))),
+    y: Math.max(0, Math.min(height - side, Math.round(box.y * height - side / 2))),
+    side,
+  };
+}
+
+export function mergeRegion(faces, detections, box, tile, width, height) {
+  const extra = detections
+    .filter(f => complete(f, tile, width, height))
+    .map(f => fromRegion(f, tile, width, height))
+    .filter(f => Math.abs(f.x - box.x) <= box.width / 2 && Math.abs(f.y - box.y) <= box.height / 2);
+  // Existing numbers must remain stable, including any explicitly revealed IDs.
+  return distinctFaces([...faces, ...extra]).map((face, i) => i < faces.length ? face : { ...face, id: i + 1 });
+}
